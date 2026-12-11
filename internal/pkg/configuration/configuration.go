@@ -1,25 +1,36 @@
 package configuration
 
 import (
+	"encoding/json"
 	"log"
 	"os"
-
-	"go.yaml.in/yaml/v4"
+	GameBackup "sgbs/internal/app/game_backup"
 )
 
-type Config struct {
-	AppName string `yaml:"app-name"`
-}
+type (
+	Settings struct {
+		BackupPath string `json:"backupPath"`
+	}
 
-func Load(filenames ...string) *Config {
-	f, err := os.ReadFile("config.yaml")
+	Config struct {
+		Settings      Settings                  `json:"settings"`
+		BackupConfigs []GameBackup.BackupConfig `json:"backupConfigs"`
+	}
+)
+
+func Load(configFile string) *Config {
+	if configFile == "" {
+		log.Fatal("invalid configuration file")
+	}
+	f, err := os.ReadFile(configFile)
 	if err != nil {
-		log.Fatal("failed to load config.yaml")
+		log.Fatalf("failed to load %s", configFile)
 	}
 
 	var cfg Config
-	if err := yaml.Load(f, &cfg); err != nil {
-		log.Fatal("failed to parse config.yaml")
+
+	if err := json.Unmarshal(f, &cfg); err != nil {
+		log.Fatalf("failed to parse %s", configFile)
 	}
 
 	return &cfg

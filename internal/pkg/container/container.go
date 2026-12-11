@@ -1,4 +1,4 @@
-package dependencies
+package container
 
 import (
 	"sgbs/internal/app/backup"
@@ -39,7 +39,7 @@ func (s *service) Config() *configuration.Config {
 func (s *service) BackupService() backup.Service {
 	once := s.getOnceForKey("BackupService")
 	once.Do(func() {
-		s.backupService = backup.NewService()
+		s.backupService = backup.NewService(s.config.Settings.BackupPath)
 	})
 
 	return s.backupService

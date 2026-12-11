@@ -2,35 +2,41 @@ package backup
 
 import (
 	"archive/zip"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
+	GameBackup "sgbs/internal/app/game_backup"
+	"time"
 )
 
 type Service interface {
-	CreateBackup(config BackupConfig) (BackupFile, error)
+	CreateBackup(backupConfig GameBackup.BackupConfig) (GameBackup.Backup, error)
 }
 
 type backupService struct {
+	backupPath string
 }
 
-func NewService() Service {
-	return backupService{}
-}
-
-func (b backupService) CreateBackup(config BackupConfig) (BackupFile, error) {
-	backupFile, err := os.Create(config.OutputFile)
-	if err != nil {
-		return BackupFile{}, err
+func NewService(backupPath string) Service {
+	return &backupService{
+		backupPath: backupPath,
 	}
+}
 
+func (b backupService) CreateBackup(backupConfig GameBackup.BackupConfig) (GameBackup.Backup, error) {
+	var backupPath string = fmt.Sprintf("%s\\%s.zip", b.backupPath, backupConfig.BackupName)
+	backupFile, err := os.Create(backupPath)
+	if err != nil {
+		return GameBackup.Backup{}, nil
+	}
 	defer backupFile.Close()
 
 	zw := zip.NewWriter(backupFile)
 	defer zw.Close()
 
-	err = filepath.Walk(config.InputPath, func(path string, info fs.FileInfo, err error) error {
+	err = filepath.Walk(backupConfig.SaveGamePath, func(path string, info fs.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -58,7 +64,16 @@ func (b backupService) CreateBackup(config BackupConfig) (BackupFile, error) {
 
 		return nil
 	})
-	return BackupFile{
-		Path: config.OutputFile,
+
+	backupInfo, err := backupFile.Stat()
+	if err != nil {
+		return GameBackup.Backup{}, err
+	}
+
+	return GameBackup.Backup{
+		Date:       time.Now(),
+		BackupPath: backupPath,
+		BackupName: backupInfo.Name(),
+		BackupSize: backupInfo.Size(),
 	}, nil
 }

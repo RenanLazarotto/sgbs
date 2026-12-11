@@ -1,0 +1,17 @@
+{
+    "settings": {
+        "backupPath": "C:\\Users\\Firehawk\\Backups"
+    },
+    "backupConfigs": [
+        {
+            "name": "Spyro Reignited Trilogy",
+            "saveGamePath": "C:\\Users\\Firehawk\\AppData\\Local\\Falcon\\Saved\\SaveGames",
+            "backupName": "spyro-reignited-trilogy"
+        },
+        {
+            "name": "Borderlands 2",
+            "saveGamePath": "C:\\Users\\Firehawk\\Documents\\My games\\Borderlands 2\\WillowGame\\SaveData",
+            "backupName": "borderlands-2"
+        }
+    ]
+}
