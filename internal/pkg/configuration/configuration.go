@@ -22,6 +22,7 @@ func Load(configFile string) *Config {
 	if configFile == "" {
 		log.Fatal("invalid configuration file")
 	}
+	
 	f, err := os.ReadFile(configFile)
 	if err != nil {
 		log.Fatalf("failed to load %s", configFile)

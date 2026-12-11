@@ -34,7 +34,6 @@ func (b backupService) CreateBackup(backupConfig GameBackup.BackupConfig) (GameB
 	defer backupFile.Close()
 
 	zw := zip.NewWriter(backupFile)
-	defer zw.Close()
 
 	err = filepath.Walk(backupConfig.SaveGamePath, func(path string, info fs.FileInfo, err error) error {
 		if err != nil {
@@ -45,6 +44,11 @@ func (b backupService) CreateBackup(backupConfig GameBackup.BackupConfig) (GameB
 			return nil
 		}
 
+		relativePath, err := filepath.Rel(backupConfig.SaveGamePath, path)
+		if err != nil {
+			return err
+		}
+
 		file, err := os.Open(path)
 		if err != nil {
 			return err
@@ -52,7 +56,7 @@ func (b backupService) CreateBackup(backupConfig GameBackup.BackupConfig) (GameB
 
 		defer file.Close()
 
-		zf, err := zw.Create(info.Name())
+		zf, err := zw.Create(relativePath)
 		if err != nil {
 			return err
 		}
@@ -64,6 +68,8 @@ func (b backupService) CreateBackup(backupConfig GameBackup.BackupConfig) (GameB
 
 		return nil
 	})
+
+	zw.Close()
 
 	backupInfo, err := backupFile.Stat()
 	if err != nil {
